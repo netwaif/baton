@@ -26,3 +26,12 @@
 동작 원리: 세션이 `agentlayer inbox open`으로 고유 주소를 받고, 코덱스는 `agentlayer send <주소> "…"`로 회신한다. 헤르메스는 칸반 카드로 받아 카드를 완료하며 답하고, 세션의 `inbox wait --remote`가 그 결과를 받는다. 회신 방법·설치 위치·디스코드 게시 위치는 전부 `agentlayer send`가 본문에 적는다.
 
 헤르메스를 쓰려면 한 번 등록한다: `agentlayer remote add <이름> --kind hermes --local --profile <프로필> --workspace-root <절대경로>`. 등록이 헤르메스에 스킬(`claude-letter`·`pc-receive`)을 깔아 주며, **헤르메스가 이미 돌고 있으면 한 번 다시 띄워야** 그 스킬을 본다. 자세한 설계: agentlayer 레포 `docs/superpowers/specs/2026-09-30-app-handoff-design.md`.
+
+## Baton2 — pickle·dot 연결
+
+기존 사용자는 플러그인 관리에서 **baton을 업데이트**하고 Code 탭의 새 세션을 여세요. 처음이라면 위 설치 순서를 따릅니다. 이 기능만 쓸 때는 agentlayer나 Python이 필요 없습니다. [받는 프로그램의 Go 소스와 시험](baton2-box)을 공개합니다.
+
+1. PC에 [Tailscale](https://tailscale.com/download)을 설치하고 로그인합니다. Windows에서는 Windows 로컬 세션을 사용하세요. **“pickle·dot 연결 준비해”**라고 말합니다. Funnel은 메뉴가 아니라 명령으로 켜며, 처음에는 표시된 링크에서 직접 승인합니다.
+2. 나온 지시문을 각각 해당 비서에게만 붙여 넣습니다. 주소를 아는 사람은 현재 일감을 읽고 파일을 보낼 수 있습니다. 화면 공유·방송에서 가리고 민감한 일은 넣지 마세요.
+3. **“pickle에 일감 넣어: 내일 일정 정리”**라고 합니다. 5분마다 최신 한 건을 확인하므로 답을 받은 뒤 다음 일을 넣으세요. dot은 본인의 dotmail.com 주소로 일감 메일을 보냅니다. PC를 켜 둔 채 **“결과 왔어?”**라고 물으면 됩니다. 결과는 홈의 `.baton2/inbox`에 남습니다(요청당 25 MiB 이하). 첨부 실행 금지.
+4. **“연결 끝내”**로 공개를 중단하고 pickle 예약도 해제하세요. 주소가 새면 즉시 끝내고 다시 준비하세요. 새 암호가 들어간 두 지시문을 다시 전달합니다. 이전 일감 파일은 남으므로 재연결 전 내용을 확인하세요.
