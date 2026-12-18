@@ -12,7 +12,20 @@ check(){ [[ $(shasum -a 256 "$1" | cut -d' ' -f1) = $(awk -v a="$asset" '$2==a{p
 stop(){
  if [[ -f pid ]]; then p=$(cat pid); if [[ $p =~ ^[0-9]+$ ]] && ps -p "$p" -o command= | grep -q '^./baton2-box 8787$'; then kill "$p"; elif kill -0 "$p" 2>/dev/null; then echo 'PID 확인 필요';return 1; fi; rm -f pid urls; fi
 }
+state(){ "$ts" status --json 2>/dev/null | grep -o '"BackendState": *"[A-Za-z]*"' | grep -o '[A-Za-z]*"$' | tr -d '"'; }
 case ${1:-} in
+setup)
+ if [[ ! -x $ts ]]; then
+  case $os in
+  darwin-*) curl -fLsS https://pkgs.tailscale.com/stable/Tailscale-latest-macos.pkg -o tailscale.pkg; open tailscale.pkg; echo 'Tailscale 설치 창이 열렸습니다. 끝까지 진행한 뒤 다시 setup';;
+  linux-*) echo 'Tailscale 설치(sudo 필요): curl -fsSL https://tailscale.com/install.sh | sh';;
+  esac; exit 3; fi
+ s=$(state); echo "Tailscale 상태: ${s:-알 수 없음}"
+ if [[ $s != Running ]]; then
+  if [[ $os == darwin-* ]]; then open -a Tailscale; echo '메뉴 막대 Tailscale에서 로그인(처음이면 VPN 구성 허용)한 뒤 다시 setup'
+  else echo '로그인: sudo tailscale up 뒤 나온 링크에서 로그인, 그다음 다시 setup'; fi
+  exit 4; fi
+ echo '준비됨';;
 start)
  [[ ! -f pid ]] || { echo '기존 연결 확인 필요';exit 1; }
  "$ts" funnel status 2>&1 | grep -qi 'no serve config' || { echo '기존 설정 또는 Tailscale 상태 확인 필요';exit 1; }
